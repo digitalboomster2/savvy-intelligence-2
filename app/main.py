@@ -111,6 +111,16 @@ def lab_features(n: int = 50):
     return {"n": len(out), "points": out}
 
 
+def lab_predict_readiness(payload: dict):
+    """Rule vs ML readiness: returns rule_tier, model_tier, model_confidence, feature_importance."""
+    try:
+        from app.lab.readiness_model import predict_readiness
+    except ImportError:
+        return {"error": "Lab model not available (install scikit-learn)."}
+    user_data = payload.get("user_data") or payload.get("data") or payload
+    return predict_readiness(user_data, run_rule=True)
+
+
 if app:
     app.get("/")(root)
     app.get("/about")(welcome_page)
@@ -118,6 +128,7 @@ if app:
     app.get("/demo")(demo_page)
     app.get("/lab")(lab_page)
     app.get("/lab/features")(lab_features)
+    app.post("/lab/predict-readiness")(lab_predict_readiness)
     app.get("/sample-user")(sample_user)
     app.get("/health")(health)
     app.post("/evaluate")(evaluate)

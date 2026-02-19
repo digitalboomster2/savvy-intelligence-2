@@ -102,8 +102,10 @@
 
   <h2>ML-augmented readiness</h2>
   <div class="card">
-    <h3>Rule-based vs model (e.g. sklearn / Keras)</h3>
-    <p class="coming">Train a small classifier on synthetic data (labels = current tiers). In the lab: "Rule says Stable, Model says Stable (0.92) — top feature: savings_ratio."</p>
+    <h3>Rule vs model (LogisticRegression on same 4 features)</h3>
+    <p>One random user: rule-based tier from the core engine vs ML classifier trained on 300 synthetic users. Feature importance shows which metric drove the model.</p>
+    <button class="btn" id="ruleVsModelBtn">Compare rule vs ML (random user)</button>
+    <div id="ruleVsModelOut" style="margin-top:0.75rem; font-size:0.9rem; color:#bbb;"></div>
   </div>
 
   <script>
@@ -219,6 +221,43 @@
         btn.disabled = false;
         btn.textContent = '2D view (savings_ratio × income_stability)';
       });
+    };
+
+    document.getElementById('ruleVsModelBtn').onclick = function() {
+      var btn = this;
+      var out = document.getElementById('ruleVsModelOut');
+      btn.disabled = true;
+      out.textContent = 'Loading (first run trains the model)…';
+      fetch('/sample-user')
+        .then(function(r) { return r.json(); })
+        .then(function(userData) {
+          return fetch('/lab/predict-readiness', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ user_data: userData })
+          });
+        })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          if (data.error) {
+            out.innerHTML = '<span style="color:#e74c3c">' + data.error + '</span>';
+            return;
+          }
+          var rule = data.rule_tier || '—';
+          var model = data.model_tier || '—';
+          var conf = data.model_confidence != null ? (data.model_confidence * 100).toFixed(1) + '%' : '—';
+          var fi = data.feature_importance;
+          var fiHtml = '';
+          if (fi && typeof fi === 'object') {
+            var entries = Object.keys(fi).map(function(k) { return k + ': ' + fi[k]; }).join(', ');
+            fiHtml = '<p style="margin-top:0.5rem;"><strong>Feature importance (model):</strong> ' + entries + '</p>';
+          }
+          out.innerHTML = '<p><strong>Rule says:</strong> ' + rule + ' &nbsp;|&nbsp; <strong>Model says:</strong> ' + model + ' (confidence ' + conf + ')</p>' + fiHtml;
+        })
+        .catch(function() {
+          out.innerHTML = '<span style="color:#e74c3c">Request failed. Is the server running?</span>';
+        })
+        .finally(function() { btn.disabled = false; });
     };
   </script>
 </body>
