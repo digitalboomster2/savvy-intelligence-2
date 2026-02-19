@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Savvy Intelligence – Step-by-step demo</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 1.25rem;
+      background: #f5f0eb;
+      color: #1a1a1a;
+      line-height: 1.5;
+      max-width: 52rem;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    h1 { font-size: 1.5rem; font-weight: 600; margin-bottom: 0.25rem; }
+    .tagline { color: #555; font-size: 0.95rem; margin-bottom: 1.25rem; }
+
+    /* Pipeline illustration */
+    .pipeline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin: 1.5rem 0;
+      padding: 0.75rem 1rem;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      flex-wrap: wrap;
+    }
+    .pipeline-step {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .pipeline-step .box {
+      padding: 0.4rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: #e8e8e8;
+      color: #333;
+    }
+    .pipeline-step.active .box { background: #2d5016; color: #fff; }
+    .pipeline-step.done .box { background: #5a8c3a; color: #fff; }
+    .pipeline .arrow { color: #999; font-size: 1rem; }
+    .pipeline .arrow.done { color: #2d5016; }
+
+    .btn {
+      display: inline-block;
+      padding: 0.65rem 1.25rem;
+      background: #2d5016;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-bottom: 1rem;
+    }
+    .btn:hover { background: #3d6b1f; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .error {
+      background: #fce8e8;
+      color: #8b2a2a;
+      padding: 1rem;
+      border-radius: 8px;
+      margin: 1rem 0;
+      display: none;
+    }
+    .error.visible { display: block; }
+
+    /* Step sections */
+    .step-section {
+      display: none;
+      margin-top: 1.5rem;
+    }
+    .step-section.visible { display: block; }
+    .step-section h2 {
+      font-size: 1.1rem;
+      margin: 0 0 0.5rem;
+      color: #2d5016;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .step-section h2 .num {
+      width: 1.5rem;
+      height: 1.5rem;
+      border-radius: 50%;
+      background: #2d5016;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+    }
+    .step-section .intro { color: #555; font-size: 0.9rem; margin-bottom: 1rem; }
+
+    /* Data table (CSV cross-section) */
+    .data-table-wrap {
+      overflow-x: auto;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      margin-bottom: 1rem;
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    .data-table th, .data-table td {
+      padding: 0.5rem 0.65rem;
+      text-align: left;
+      border-bottom: 1px solid #eee;
+    }
+    .data-table th {
+      background: #f8f8f8;
+      color: #555;
+      font-weight: 600;
+    }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .data-table .label { color: #666; font-size: 0.8rem; }
+
+    .tx-snippet {
+      background: #f8f8f8;
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      margin-top: 0.75rem;
+    }
+    .tx-snippet .title { font-weight: 600; color: #555; margin-bottom: 0.35rem; }
+    .tx-snippet .list { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .tx-snippet .list span {
+      background: #fff;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Pre-processing */
+    .preprocess-list {
+      background: #fff;
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      margin-bottom: 1rem;
+    }
+    .preprocess-list ul { margin: 0; padding-left: 1.25rem; color: #444; }
+    .preprocess-list li { margin-bottom: 0.35rem; }
+    .preprocess-diagram {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      padding: 1rem;
+      background: #e8f0e4;
+      border-radius: 10px;
+      margin-top: 1rem;
+    }
+    .preprocess-diagram .node {
+      padding: 0.5rem 0.85rem;
+      background: #fff;
+      border: 2px solid #2d5016;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .preprocess-diagram .arr { color: #2d5016; font-size: 1.1rem; }
+
+    /* Intelligence metrics */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .metric-card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .metric-card h3 {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #666;
+      margin: 0 0 0.5rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+    .badge.stable { background: #d4edda; color: #155724; }
+    .badge.transitional { background: #fff3cd; color: #856404; }
+    .badge.vulnerable { background: #f8d7da; color: #721c24; }
+    .badge.low { background: #d4edda; color: #155724; }
+    .badge.moderate { background: #fff3cd; color: #856404; }
+    .badge.high { background: #f8d7da; color: #721c24; }
+    .badge.medium { background: #fff3cd; color: #856404; }
+
+    .bar-wrap {
+      margin: 0.5rem 0;
+      font-size: 0.8rem;
+      color: #555;
+    }
+    .bar-wrap .label { display: flex; justify-content: space-between; margin-bottom: 0.2rem; }
+    .bar {
+      height: 8px;
+      border-radius: 4px;
+      background: #eee;
+      overflow: hidden;
+    }
+    .bar .fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.3s ease;
+    }
+    .bar .fill.confidence { background: #2d5016; }
+    .bar .fill.deviation { background: #c0392b; }
+    .bar .fill.deviation.low { background: #27ae60; }
+    .bar .fill.deviation.medium { background: #f39c12; }
+
+    .evidence-list {
+      margin-top: 0.75rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid #eee;
+      font-size: 0.85rem;
+      color: #444;
+    }
+    .evidence-list .title { font-weight: 600; color: #333; margin-bottom: 0.35rem; }
+    .evidence-list ul { margin: 0; padding-left: 1.1rem; }
+    .evidence-list li { margin-bottom: 0.25rem; }
+    .metric-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.5rem 0; }
+    .metric-chips .chip {
+      font-size: 0.75rem;
+      padding: 0.2rem 0.5rem;
+      background: #f0f0f0;
+      border-radius: 4px;
+      color: #444;
+    }
+
+    .narrative-box {
+      background: #e8f0e4;
+      border-left: 4px solid #2d5016;
+      padding: 1rem 1.25rem;
+      border-radius: 0 8px 8px 0;
+      margin-top: 1rem;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+    .narrative-box .heading { font-weight: 600; margin-bottom: 0.5rem; color: #1a1a1a; }
+  </style>
+</head>
+<body>
+  <p style="margin-bottom: 0.5rem;"><a href="/about" style="color:#2d5016; font-size:0.9rem; text-decoration:none;">← Background</a></p>
+  <h1>Savvy Intelligence</h1>
+  <p class="tagline">Step-by-step demo: from data to explainable insight.</p>
+
+  <div class="pipeline" id="pipeline">
+    <div class="pipeline-step" id="plData">
+      <span class="box">1. Data</span>
+    </div>
+    <span class="arrow">→</span>
+    <div class="pipeline-step" id="plPreprocess">
+      <span class="box">2. Pre-processing</span>
+    </div>
+    <span class="arrow">→</span>
+    <div class="pipeline-step" id="plAnalyze">
+      <span class="box">3. Intelligence</span>
+    </div>
+    <span class="arrow">→</span>
+    <div class="pipeline-step" id="plExplain">
+      <span class="box">4. Explain</span>
+    </div>
+  </div>
+
+  <button class="btn" id="runBtn">Run step-by-step demo</button>
+  <p style="font-size:0.85rem; color:#666;">Uses one random synthetic profile (like a row from our CSV). Each run can show different results.</p>
+
+  <div class="error" id="error"></div>
+
+  <!-- Step 1: Data -->
+  <section class="step-section" id="stepData">
+    <h2><span class="num">1</span> Data (cross-section)</h2>
+    <p class="intro">One sample row — the kind of data we get from a CSV or API. Six months of income, expenses, and savings; plus last 30 days of transactions.</p>
+    <div class="data-table-wrap">
+      <table class="data-table" id="csvTable">
+        <thead><tr id="csvHead"></tr></thead>
+        <tbody><tr id="csvBody"></tr></tbody>
+      </table>
+    </div>
+    <div class="tx-snippet" id="txSnippet">
+      <div class="title">Last 30 days – transaction amounts (sample)</div>
+      <div class="list" id="txList"></div>
+    </div>
+  </section>
+
+  <!-- Step 2: Pre-processing -->
+  <section class="step-section" id="stepPreprocess">
+    <h2><span class="num">2</span> Pre-processing</h2>
+    <p class="intro">What we do with the raw data before running the intelligence engines. No complex transforms in this prototype — we use the series as-is and derive a few summary numbers.</p>
+    <div class="preprocess-list">
+      <ul>
+        <li>Use the <strong>6-month</strong> income, expense, and savings series directly.</li>
+        <li>Compute <strong>averages and latest values</strong> (e.g. average expense, latest savings, last month cashflow).</li>
+        <li>Use the <strong>30-day transaction list</strong> for count and amounts (average, max, and to flag outliers).</li>
+        <li>No imputation, scaling, or external data — deterministic and auditable.</li>
+      </ul>
+    </div>
+    <div class="preprocess-diagram">
+      <span class="node">Raw series</span>
+      <span class="arr">→</span>
+      <span class="node">Averages & latest</span>
+      <span class="arr">→</span>
+      <span class="node">Engine inputs</span>
+    </div>
+  </section>
+
+  <!-- Step 3: Intelligence + Explain -->
+  <section class="step-section" id="stepIntelligence">
+    <h2><span class="num">3</span> Intelligence analysis (explainable)</h2>
+    <p class="intro">Three engines run on the pre-processed data. Each output is tied to specific metrics and evidence — so we can always say <em>why</em> we got that result.</p>
+    <div class="metrics-grid" id="metricsGrid"></div>
+    <div class="narrative-box" id="narrativeBox">
+      <div class="heading">Explanation</div>
+      <div id="narrativeText">—</div>
+    </div>
+  </section>
+
+  <script>
+    (function() {
+      var runBtn = document.getElementById('runBtn');
+      var errorEl = document.getElementById('error');
+      var stepData = document.getElementById('stepData');
+      var stepPreprocess = document.getElementById('stepPreprocess');
+      var stepIntelligence = document.getElementById('stepIntelligence');
+      var plData = document.getElementById('plData');
+      var plPreprocess = document.getElementById('plPreprocess');
+      var plAnalyze = document.getElementById('plAnalyze');
+      var plExplain = document.getElementById('plExplain');
+
+      function showError(msg) {
+        errorEl.textContent = msg || '';
+        errorEl.classList.toggle('visible', !!msg);
+      }
+      function setPipeline(active) {
+        [plData, plPreprocess, plAnalyze, plExplain].forEach(function(el) {
+          el.classList.remove('active', 'done');
+        });
+        if (active === 'data') { plData.classList.add('active'); }
+        if (active === 'preprocess') { plData.classList.add('done'); plPreprocess.classList.add('active'); }
+        if (active === 'analyze') {
+          plData.classList.add('done');
+          plPreprocess.classList.add('done');
+          plAnalyze.classList.add('active');
+        }
+        if (active === 'done') {
+          plData.classList.add('done');
+          plPreprocess.classList.add('done');
+          plAnalyze.classList.add('done');
+          plExplain.classList.add('done');
+        }
+      }
+
+      function formatNum(n) {
+        if (typeof n !== 'number') return n;
+        return n >= 1000 ? (n / 1000).toFixed(1) + 'k' : n.toFixed(0);
+      }
+      function formatNumFull(n) {
+        if (typeof n !== 'number') return '—';
+        return n.toLocaleString('en-US', { maximumFractionDigits: 0 });
+      }
+
+      function renderDataStep(userData) {
+        var income = userData.monthly_income || [];
+        var expense = userData.monthly_expenses || [];
+        var savings = userData.savings_balance || [];
+        var tx = userData.transactions_last_30_days || [];
+        var userId = userData.user_id || '—';
+        var avgTx = tx.length ? tx.reduce(function(a, b) { return a + b; }, 0) / tx.length : 0;
+
+        var headers = ['user_id', 'income_m1', 'income_m2', 'income_m3', 'income_m4', 'income_m5', 'income_m6', 'expense_m1', 'expense_m2', 'expense_m3', 'expense_m4', 'expense_m5', 'expense_m6', 'savings_m1', 'savings_m2', 'savings_m3', 'savings_m4', 'savings_m5', 'savings_m6', 'transaction_count', 'average_transaction'];
+        var headHtml = headers.map(function(h) { return '<th class="num">' + h + '</th>'; }).join('');
+        document.getElementById('csvHead').innerHTML = headHtml;
+
+        var row = [userId];
+        for (var i = 0; i < 6; i++) row.push(formatNumFull(income[i]));
+        for (var i = 0; i < 6; i++) row.push(formatNumFull(expense[i]));
+        for (var i = 0; i < 6; i++) row.push(formatNumFull(savings[i]));
+        row.push(tx.length);
+        row.push(formatNumFull(avgTx));
+        var bodyHtml = row.map(function(cell, i) {
+          var cls = i === 0 ? '' : ' num';
+          return '<td class="' + cls + '">' + (cell != null ? cell : '—') + '</td>';
+        }).join('');
+        document.getElementById('csvBody').innerHTML = bodyHtml;
+
+        var showTx = tx.slice(0, 12);
+        var txHtml = showTx.map(function(t) { return '<span>' + formatNumFull(t) + '</span>'; }).join('');
+        if (tx.length > 12) txHtml += ' <span style="color:#666">… +' + (tx.length - 12) + ' more</span>';
+        document.getElementById('txList').innerHTML = txHtml;
+      }
+
+      function badgeClass(tierOrLevel) {
+        if (!tierOrLevel) return '';
+        var t = tierOrLevel.toLowerCase();
+        if (t === 'stable' || t === 'low') return 'low';
+        if (t === 'transitional' || t === 'moderate' || t === 'medium') return 'moderate';
+        return 'high';
+      }
+
+      function renderIntelligence(data) {
+        var r = data.readiness || {};
+        var s = data.stress || {};
+        var f = data.fraud || {};
+        var ex = data.explanation || {};
+
+        var tier = (r.tier || '').toLowerCase();
+        var tierClass = tier === 'stable' ? 'stable' : tier === 'transitional' ? 'transitional' : 'vulnerable';
+        var stressClass = ((s.level || '').toLowerCase()).indexOf('high') >= 0 ? 'high' : ((s.level || '').toLowerCase()).indexOf('moderate') >= 0 ? 'moderate' : 'low';
+        var fraudClass = ((f.risk_level || '').toLowerCase()).indexOf('high') >= 0 ? 'high' : ((f.risk_level || '').toLowerCase()).indexOf('medium') >= 0 ? 'medium' : 'low';
+
+        var confidence = (r.confidence != null) ? Math.round(r.confidence * 100) : 0;
+        var deviation = (f.deviation_score != null) ? Math.round(f.deviation_score * 100) : 0;
+        var devBarClass = deviation <= 33 ? 'low' : deviation <= 66 ? 'medium' : '';
+
+        var metrics = r.metrics || {};
+        var metricChips = [];
+        if (metrics.savings_ratio != null) metricChips.push('Savings ratio: ' + Number(metrics.savings_ratio).toFixed(2) + '×');
+        if (metrics.income_stability != null) metricChips.push('Income stability: ' + Number(metrics.income_stability).toFixed(2));
+        if (metrics.cashflow_delta != null) metricChips.push('Cashflow Δ: ' + formatNumFull(metrics.cashflow_delta));
+        var chipsHtml = metricChips.length ? '<div class="metric-chips">' + metricChips.map(function(c){ return '<span class="chip">' + c + '</span>'; }).join('') + '</div>' : '';
+        var evidenceReadiness = (r.evidence || []).slice(0, 4);
+        var evidenceStress = (s.triggers || []).length ? s.triggers : ['No stress triggers detected.'];
+        var evidenceFraud = [];
+        if (f.evidence) {
+          if (f.evidence.amount_anomaly_count > 0) evidenceFraud.push(f.evidence.amount_anomaly_count + ' transaction(s) above 3× average amount.');
+          if (f.evidence.velocity_spike) evidenceFraud.push('Transaction count above 2× normal baseline.');
+          if (evidenceFraud.length === 0) evidenceFraud.push('No anomalies flagged.');
+        } else evidenceFraud.push('No anomaly data.');
+
+        var html =
+          '<div class="metric-card">' +
+            '<h3>Financial readiness</h3>' +
+            '<div class="badge ' + tierClass + '" id="badgeReadiness">' + (r.tier || '—') + '</div>' +
+            chipsHtml +
+            '<div class="bar-wrap"><div class="label"><span>Confidence</span><span>' + confidence + '%</span></div><div class="bar"><div class="fill confidence" style="width:' + confidence + '%"></div></div></div>' +
+            '<div class="evidence-list"><div class="title">Why this result</div><ul>' + evidenceReadiness.map(function(e) { return '<li>' + e + '</li>'; }).join('') + '</ul></div>' +
+          '</div>' +
+          '<div class="metric-card">' +
+            '<h3>Stress</h3>' +
+            '<div class="badge ' + stressClass + '" id="badgeStress">' + (s.level || '—') + '</div>' +
+            '<div class="evidence-list"><div class="title">Triggers</div><ul>' + evidenceStress.map(function(e) { return '<li>' + e + '</li>'; }).join('') + '</ul></div>' +
+          '</div>' +
+          '<div class="metric-card">' +
+            '<h3>Anomaly risk</h3>' +
+            '<div class="badge ' + fraudClass + '" id="badgeFraud">' + (f.risk_level || '—') + '</div>' +
+            '<div class="bar-wrap"><div class="label"><span>Deviation score</span><span>' + (f.deviation_score != null ? (f.deviation_score * 100).toFixed(0) + '%' : '—') + '</span></div><div class="bar"><div class="fill deviation ' + devBarClass + '" style="width:' + deviation + '%"></div></div></div>' +
+            '<div class="evidence-list"><div class="title">Evidence</div><ul>' + evidenceFraud.map(function(e) { return '<li>' + e + '</li>'; }).join('') + '</ul></div>' +
+          '</div>';
+        document.getElementById('metricsGrid').innerHTML = html;
+        document.getElementById('narrativeText').textContent = ex.narrative || ex.summary || '—';
+      }
+
+      runBtn.addEventListener('click', function() {
+        runBtn.disabled = true;
+        runBtn.textContent = 'Loading…';
+        showError('');
+        stepData.classList.remove('visible');
+        stepPreprocess.classList.remove('visible');
+        stepIntelligence.classList.remove('visible');
+        setPipeline('data');
+
+        fetch('/sample-user')
+          .then(function(res) { return res.ok ? res.json() : Promise.reject(new Error('Could not load sample')); })
+          .then(function(userData) {
+            renderDataStep(userData);
+            stepData.classList.add('visible');
+            setPipeline('preprocess');
+            stepPreprocess.classList.add('visible');
+            setPipeline('analyze');
+            return fetch('/evaluate', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ user_data: userData })
+            });
+          })
+          .then(function(res) { return res.ok ? res.json() : Promise.reject(new Error('Analysis failed')); })
+          .then(function(data) {
+            stepIntelligence.classList.add('visible');
+            renderIntelligence(data);
+            setPipeline('done');
+            document.getElementById('stepIntelligence').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          })
+          .catch(function(err) {
+            showError('Something went wrong. Is the server running? Run: python run.py');
+          })
+          .finally(function() {
+            runBtn.disabled = false;
+            runBtn.textContent = 'Run again with new sample';
+          });
+      });
+    })();
+  </script>
+</body>
+</html>

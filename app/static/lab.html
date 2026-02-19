@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Savvy Intelligence – Model augmentation lab</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 1.25rem;
+      background: #1a1a1a;
+      color: #e0e0e0;
+      line-height: 1.5;
+      max-width: 50rem;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    a { color: #7cbd6b; }
+    a:hover { text-decoration: underline; }
+    h1 { font-size: 1.4rem; margin-bottom: 0.25rem; }
+    .sub { color: #888; font-size: 0.95rem; margin-bottom: 1.5rem; }
+    h2 { font-size: 1.1rem; color: #7cbd6b; margin: 1.5rem 0 0.5rem; }
+    p { margin: 0 0 0.75rem; color: #bbb; }
+    ul { margin: 0 0 1rem; padding-left: 1.25rem; color: #bbb; }
+    .card {
+      background: #252525;
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin: 1rem 0;
+      border: 1px solid #333;
+    }
+    .card h3 { margin: 0 0 0.5rem; font-size: 1rem; color: #fff; }
+    .card .coming { color: #666; font-style: italic; }
+    .btn {
+      display: inline-block;
+      padding: 0.5rem 1rem;
+      background: #2d5016;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      margin-top: 0.5rem;
+    }
+    .btn:hover { background: #3d6b1f; }
+    .btn.secondary { background: #333; color: #7cbd6b; }
+    pre {
+      background: #1e1e1e;
+      padding: 0.75rem;
+      border-radius: 6px;
+      overflow-x: auto;
+      font-size: 0.8rem;
+      color: #aaa;
+      margin: 0.5rem 0;
+    }
+    .nav { margin-bottom: 1.5rem; }
+    .nav a { margin-right: 1rem; font-size: 0.9rem; }
+    #plot3d { width: 100%; height: 420px; background: #1e1e1e; border-radius: 8px; }
+    .plot-actions { margin-top: 0.5rem; }
+    .plot-actions .btn { margin-right: 0.5rem; }
+  </style>
+  <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+</head>
+<body>
+  <div class="nav">
+    <a href="/about">Background</a>
+    <a href="/demo">Demo</a>
+  </div>
+  <h1>Model augmentation lab</h1>
+  <p class="sub">Parallel space to try 3D visualisations, deep learning, and heavier experiments without touching the main demo.</p>
+
+  <p>The main app stays deterministic and explainable. Here we can plug in feature-space plots, ML classifiers, and sequence models — and keep explainability (e.g. feature importance, rules + model).</p>
+
+  <h2>Roadmap (see docs/MODEL_AUGMENTATION.md)</h2>
+  <ul>
+    <li><strong>3D / 2D feature space</strong> – Plot users by savings_ratio, income_stability, deviation_score; spot clusters and decision boundaries.</li>
+    <li><strong>Deep learning</strong> – Small classifiers for readiness tier or stress level; anomaly detection (e.g. autoencoder) on transaction patterns. Always surface which features drove the result.</li>
+    <li><strong>Sequence models</strong> – LSTM/Transformer on 6‑month series for trajectory or early stress; attention for explainability.</li>
+  </ul>
+
+  <h2>Feature export (for 3D / ML)</h2>
+  <p>Use the endpoint below to get a batch of synthetic users with their <strong>feature vectors</strong> and rule-based labels. You can feed this into Plotly, TensorFlow, etc.</p>
+  <div class="card">
+    <h3>GET /lab/features?n=50</h3>
+    <p>Returns N users with: readiness metrics (savings_ratio, income_stability, expense_volatility, cashflow_delta), readiness tier, stress level, fraud risk, deviation_score. Same data the deterministic engines use — ready for plotting or training.</p>
+    <button class="btn" id="fetchBtn">Fetch 20 users (preview)</button>
+    <pre id="preview">Click to load a sample.</pre>
+  </div>
+
+  <h2>3D feature space</h2>
+  <div class="card">
+    <h3>Scatter: savings_ratio × income_stability × deviation_score</h3>
+    <p>Points are synthetic users; color = readiness tier (Stable / Transitional / Vulnerable). Drag to rotate, scroll to zoom.</p>
+    <div id="plot3d"></div>
+    <div class="plot-actions">
+      <button class="btn" id="plotBtn">Load 3D plot (100 users)</button>
+      <button class="btn secondary" id="plot2dBtn">2D view (savings_ratio × income_stability)</button>
+    </div>
+  </div>
+
+  <h2>ML-augmented readiness</h2>
+  <div class="card">
+    <h3>Rule-based vs model (e.g. sklearn / Keras)</h3>
+    <p class="coming">Train a small classifier on synthetic data (labels = current tiers). In the lab: "Rule says Stable, Model says Stable (0.92) — top feature: savings_ratio."</p>
+  </div>
+
+  <script>
+    document.getElementById('fetchBtn').onclick = function() {
+      var pre = document.getElementById('preview');
+      pre.textContent = 'Loading...';
+      fetch('/lab/features?n=20')
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          pre.textContent = JSON.stringify(data, null, 2).slice(0, 2000) + (JSON.stringify(data).length > 2000 ? '\n... (truncated)' : '');
+        })
+        .catch(function() { pre.textContent = 'Error: ensure server is running and /lab/features is available.'; });
+    };
+
+    function getFeatures(n) {
+      return fetch('/lab/features?n=' + (n || 100)).then(function(r) { return r.json(); });
+    }
+
+    var layoutDark = {
+      paper_bgcolor: '#1e1e1e',
+      plot_bgcolor: '#1e1e1e',
+      font: { color: '#bbb', size: 11 },
+      margin: { t: 40, r: 20, b: 40, l: 50 },
+      xaxis: { gridcolor: '#333', zerolinecolor: '#333' },
+      yaxis: { gridcolor: '#333', zerolinecolor: '#333' },
+      scene: {
+        xaxis: { title: 'savings_ratio', backgroundcolor: '#1e1e1e', gridcolor: '#333' },
+        yaxis: { title: 'income_stability', backgroundcolor: '#1e1e1e', gridcolor: '#333' },
+        zaxis: { title: 'deviation_score', backgroundcolor: '#1e1e1e', gridcolor: '#333' },
+        camera: { eye: { x: 1.4, y: 1.4, z: 1.2 } }
+      },
+      legend: { font: { color: '#bbb' } }
+    };
+
+    document.getElementById('plotBtn').onclick = function() {
+      var btn = this;
+      btn.disabled = true;
+      btn.textContent = 'Loading…';
+      getFeatures(100).then(function(data) {
+        var pts = data.points || [];
+        var x = [], y = [], z = [], c = [], t = [], ids = [];
+        pts.forEach(function(p) {
+          var sr = p.features && p.features.savings_ratio != null ? p.features.savings_ratio : 0;
+          var is_ = p.features && p.features.income_stability != null ? p.features.income_stability : 0;
+          var dev = p.fraud_deviation_score != null ? p.fraud_deviation_score : 0;
+          x.push(Math.min(sr, 20));
+          y.push(is_);
+          z.push(dev);
+          var tier = p.readiness_tier || 'Unknown';
+          t.push(tier);
+          ids.push(p.user_id || '');
+          c.push(tier === 'Stable' ? '#27ae60' : tier === 'Transitional' ? '#f39c12' : '#e74c3c');
+        });
+        var trace = {
+          x: x, y: y, z: z,
+          mode: 'markers',
+          type: 'scatter3d',
+          marker: { size: 5, color: c, line: { color: '#333', width: 0.5 } },
+          text: t,
+          hovertemplate: 'tier: %{text}<br>savings_ratio: %{x}<br>income_stability: %{y}<br>deviation: %{z}<extra></extra>'
+        };
+        Plotly.newPlot('plot3d', [trace], {
+          scene: layoutDark.scene,
+          paper_bgcolor: layoutDark.paper_bgcolor,
+          font: layoutDark.font,
+          margin: layoutDark.margin,
+          showlegend: false
+        }, { responsive: true });
+        btn.disabled = false;
+        btn.textContent = 'Reload 3D plot (100 users)';
+      }).catch(function() {
+        btn.disabled = false;
+        btn.textContent = 'Load 3D plot (100 users)';
+      });
+    };
+
+    document.getElementById('plot2dBtn').onclick = function() {
+      var btn = this;
+      btn.disabled = true;
+      btn.textContent = 'Loading…';
+      getFeatures(100).then(function(data) {
+        var pts = data.points || [];
+        var x = [], y = [], c = [], t = [];
+        pts.forEach(function(p) {
+          var sr = p.features && p.features.savings_ratio != null ? p.features.savings_ratio : 0;
+          var is_ = p.features && p.features.income_stability != null ? p.features.income_stability : 0;
+          var tier = p.readiness_tier || 'Unknown';
+          x.push(Math.min(sr, 20));
+          y.push(is_);
+          t.push(tier);
+          c.push(tier === 'Stable' ? '#27ae60' : tier === 'Transitional' ? '#f39c12' : '#e74c3c');
+        });
+        var trace = {
+          x: x, y: y,
+          mode: 'markers',
+          type: 'scatter',
+          marker: { size: 8, color: c, line: { color: '#333', width: 0.5 } },
+          text: t,
+          hovertemplate: 'tier: %{text}<br>savings_ratio: %{x}<br>income_stability: %{y}<extra></extra>'
+        };
+        Plotly.newPlot('plot3d', [trace], {
+          xaxis: { title: 'savings_ratio', ...layoutDark.xaxis },
+          yaxis: { title: 'income_stability', ...layoutDark.yaxis },
+          paper_bgcolor: layoutDark.paper_bgcolor,
+          plot_bgcolor: layoutDark.paper_bgcolor,
+          font: layoutDark.font,
+          margin: layoutDark.margin,
+          showlegend: false
+        }, { responsive: true });
+        btn.disabled = false;
+        btn.textContent = '2D view (savings_ratio × income_stability)';
+      }).catch(function() {
+        btn.disabled = false;
+        btn.textContent = '2D view (savings_ratio × income_stability)';
+      });
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Savvy Intelligence – Background &amp; why this exists</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f5f0eb;
+      color: #1a1a1a;
+      line-height: 1.6;
+    }
+    .wrap {
+      max-width: 42rem;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+    }
+    h1 {
+      font-size: 1.6rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+    .subtitle {
+      color: #555;
+      font-size: 1rem;
+      margin-bottom: 2rem;
+    }
+    h2 {
+      font-size: 1.15rem;
+      color: #2d5016;
+      margin: 1.75rem 0 0.6rem;
+      padding-bottom: 0.25rem;
+    }
+    p { margin: 0 0 1rem; color: #333; }
+    ul {
+      margin: 0 0 1rem;
+      padding-left: 1.35rem;
+      color: #333;
+    }
+    li { margin-bottom: 0.35rem; }
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 1.1rem 1.35rem;
+      margin: 1rem 0;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .card h3 {
+      font-size: 1rem;
+      margin: 0 0 0.5rem;
+      color: #1a1a1a;
+    }
+    .card p { margin: 0; font-size: 0.95rem; }
+    .problem {
+      border-left: 4px solid #c0392b;
+      background: #fdf5f5;
+      padding: 1rem 1.25rem;
+      border-radius: 0 8px 8px 0;
+      margin: 1rem 0;
+    }
+    .problem strong { color: #8b2a2a; }
+    .solution {
+      border-left: 4px solid #2d5016;
+      background: #f0f7ee;
+      padding: 1rem 1.25rem;
+      border-radius: 0 8px 8px 0;
+      margin: 1rem 0;
+    }
+    .not-doing {
+      background: #f8f8f8;
+      padding: 1rem 1.25rem;
+      border-radius: 8px;
+      margin: 1rem 0;
+      font-size: 0.9rem;
+      color: #555;
+    }
+    .not-doing strong { color: #333; }
+    .cta {
+      display: inline-block;
+      margin-top: 0.5rem;
+      padding: 0.7rem 1.4rem;
+      background: #2d5016;
+      color: #fff;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 1rem;
+    }
+    .cta:hover { background: #3d6b1f; }
+    .cta.secondary {
+      background: #fff;
+      color: #2d5016;
+      border: 2px solid #2d5016;
+      margin-left: 0.5rem;
+    }
+    .cta.secondary:hover { background: #e8f0e4; }
+    .footer {
+      margin-top: 2.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid #e0e0e0;
+      font-size: 0.85rem;
+      color: #666;
+    }
+    .footer a { color: #2d5016; }
+    .two-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+    @media (max-width: 500px) { .two-cols { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Savvy Intelligence</h1>
+    <p class="subtitle">Background and why this exists — for anyone new to the project.</p>
+
+    <h2>The problem</h2>
+    <p>Banks and microfinance institutions hold people’s money and see their transactions. They’re very good at keeping accounts, moving funds, and meeting regulations. But their systems are built for <strong>operations</strong>, not for <strong>understanding</strong>.</p>
+    <div class="problem">
+      <strong>So there’s a gap:</strong> the institution has the data (income, expenses, savings, transactions) but not a clear, explainable view of <em>financial readiness</em>, <em>stress</em>, or <em>unusual behaviour</em>. That kind of insight can help both the institution and the user — if it’s done in a way that doesn’t replace the bank or touch the money.
+    </div>
+
+    <h2>Who’s who (from the partnership memo)</h2>
+    <div class="two-cols">
+      <div class="card">
+        <h3>Noun Microfinance Bank (Noun MFB)</h3>
+        <p>A licensed deposit-taking institution under the Central Bank of Nigeria. It has regulatory legitimacy, core banking and transactional infrastructure, and retail distribution. Its systems are optimized for <strong>accounts, balances, transactions, and compliance</strong> — not deep behavioural or decision-support intelligence.</p>
+      </div>
+      <div class="card">
+        <h3>Savvy Bee Ltd</h3>
+        <p>An AI-native financial intelligence company. It builds systems that help people and institutions <strong>understand financial behaviour</strong>, improve decisions, and operate with more clarity and resilience. It does not hold customer funds or replace banking systems. Savvy Bee’s products include personal finance (Savvy Bee One), wealth intelligence (SABI), and community finance (Khalia).</p>
+      </div>
+    </div>
+
+    <h2>The idea: complementarity, not substitution</h2>
+    <p>Savvy Bee is not trying to replace the bank or compete with its products. The proposal is an <strong>adjacent intelligence layer</strong> that sits alongside the bank:</p>
+    <ul>
+      <li>The bank keeps doing what it does: custody, transactions, compliance.</li>
+      <li>Savvy Bee adds a layer that turns abstracted data into <strong>readiness</strong>, <strong>stress signals</strong>, and <strong>explainable guidance</strong>.</li>
+      <li>Outputs are advisory only — they inform context and suitability; they don’t move money or replace underwriting.</li>
+    </ul>
+    <div class="solution">
+      <strong>In short:</strong> the bank has the money and the rails; Savvy Bee provides the “brain” that explains what’s going on, in a way that’s transparent and auditable.
+    </div>
+
+    <h2>What this project is (the “middleware”)</h2>
+    <p>This codebase is the <strong>Intelligence Layer (Layer 3)</strong> from the technical annex: the part that takes structured financial data and returns:</p>
+    <ul>
+      <li><strong>Financial readiness</strong> — Is the situation stable, transitional, or vulnerable? (Based on savings buffer, income stability, cashflow — not a credit score.)</li>
+      <li><strong>Stress detection</strong> — Signs of financial stress: spending spikes, consecutive deficit months, rapid savings drop.</li>
+      <li><strong>Anomaly checks</strong> — Simple flags for unusual transaction size or velocity (fraud-like signals).</li>
+      <li><strong>Explainable narrative</strong> — Every result is tied to specific metrics and evidence, so we can always say <em>why</em> we said it.</li>
+    </ul>
+    <p>All of this is <strong>deterministic and explainable</strong> in the current prototype — no black-box models. The goal is to build the mechanism of intelligence first; later phases may add ML where it helps.</p>
+
+    <h2>What we’re not doing</h2>
+    <div class="not-doing">
+      <ul style="margin:0; padding-left:1.2rem;">
+        <li><strong>We are not</strong> building banking infrastructure or handling real funds.</li>
+        <li><strong>We are not</strong> doing credit scoring, interest, or pricing.</li>
+        <li><strong>We are not</strong> executing transactions.</li>
+        <li><strong>We are not</strong> replacing the bank’s core systems.</li>
+        <li>We <strong>are</strong> building advisory-only intelligence that can sit on top of data the bank (or a partner) already has.</li>
+      </ul>
+    </div>
+
+    <h2>Try it yourself</h2>
+    <p>You can see the full flow: sample data → pre-processing → intelligence → explanation. The demo uses fake (synthetic) data so no real people or money are involved.</p>
+    <p>
+      <a href="/demo" class="cta">See the step-by-step demo →</a>
+      <a href="/docs" class="cta secondary" target="_blank" rel="noopener">API docs</a>
+      <a href="/lab" class="cta secondary">Model augmentation lab</a>
+    </p>
+    <p style="font-size:0.9rem; color:#666;">Opening the app (/) takes you straight to the demo; this page is the background story.</p>
+
+    <div class="footer">
+      <p>Background drawn from the Savvy Bee × Noun MFB partnership memorandum and technical annex. This app is a prototype of the Intelligence Layer (Layer 3) only.</p>
+      <p><a href="/api">API info (JSON)</a> · <a href="/health">Health</a></p>
+    </div>
+  </div>
+</body>
+</html>
